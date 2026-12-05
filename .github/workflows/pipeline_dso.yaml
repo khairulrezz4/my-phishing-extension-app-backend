@@ -1,0 +1,60 @@
+---
+# Add a branch ruleset requiring pull requests to protected branches.
+name: Application DevSecOps Pipeline
+
+on:
+  pull_request:
+    branches:
+      - main
+      - develop
+      - 'release/**'
+  push:
+    branches:
+      - '**'
+    tags:
+      - 'v*'
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dso-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  devsecops:
+    name: Run central DevSecOps workflow
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+      pull-requests: read
+      security-events: write
+    uses: khairulrezz4/my-devsecops-project/.github/workflows/DEVSECOPS_WORKFLOW_MAIN.yml@d2694ab18e58aa57a55c8b7cfed10895d82460ec # develop, PR #16
+    with:
+      runtime: python
+      runtime-version: '3.13'
+      working-directory: ML
+      install-command: pip install -r requirements.txt
+      skip-build: true
+      skip-tests: true
+      codeql-languages: python
+      dependency-severity-threshold: high
+      deploy-enabled: false
+
+  api-image:
+    name: Build and publish phishing API image
+    needs: devsecops
+    permissions:
+      contents: read
+      packages: write
+    uses: khairulrezz4/my-devsecops-project/.github/workflows/reusable-container.yml@d2694ab18e58aa57a55c8b7cfed10895d82460ec # develop, PR #16
+    with:
+      context: ML
+      image-name: phishing-api
+      push: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
+      severity-threshold: high
+      ignore-unfixed: true
