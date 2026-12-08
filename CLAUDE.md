@@ -16,7 +16,7 @@ Pipeline: Python 3.13, CodeQL `python`, no build or tests. A `v*` tag builds, sc
 
 - `main` and `develop` are protected by the `protect-main-develop` ruleset: no direct push, no force-push, no deletion. Change them only through a pull request.
 - Work on `feature/**` (base `develop`) or `release/**` (base `main`).
-- `.github/workflows/pipeline_dso.yaml` runs only on pushes to `feature/**`, `release/**` and `v*` tags. It calls the central workflow in `khairulrezz4/my-devsecops-project`, pinned to a full commit SHA. Keep the pin; change it only to another reviewed SHA.
+- `.github/workflows/pipeline_dso.yaml` runs only on pushes to `feature/**`, `release/**` and `v*` tags. It calls the central workflow in `khairulrezz4/my-devsecops-project` at `@main`, so a change merged there applies to the next run. Pin every third-party action to a full commit SHA.
 - `.github/pipeline/build-list.json` and `deployment-targets.json` are schema-checked by the central workflow. Keep both files.
 
 ## Commits and pull requests
