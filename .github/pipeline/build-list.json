@@ -1,6 +1,6 @@
 {
   "version": 1,
   "buildCommand": "",
-  "testCommand": "",
+  "testCommand": "python -m unittest test_server",
   "artifacts": []
 }
