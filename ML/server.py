@@ -209,9 +209,9 @@ def extract_features_from_url(url):
 def predict_url():
     """Predict whether a URL is phishing or legitimate."""
     try:
-        data = request.get_json() or {}
-        url = data.get("url") or data.get("u") or ""
-        if not url:
+        data = request.get_json(silent=True)
+        url = (data.get("url") or data.get("u")) if isinstance(data, dict) else None
+        if not url or not isinstance(url, str):
             return jsonify({"error": "no_url_provided"}), 400
             
         # Check cache first
@@ -347,8 +347,8 @@ def predict_batch():
     Returns: {"results": [{prediction data}, ...]}
     """
     try:
-        data = request.get_json() or {}
-        urls = data.get("urls") or []
+        data = request.get_json(silent=True)
+        urls = data.get("urls") if isinstance(data, dict) else None
         if not urls or not isinstance(urls, list):
             return jsonify({"error": "urls array required"}), 400
         
