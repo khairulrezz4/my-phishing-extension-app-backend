@@ -341,9 +341,9 @@ F1-score is 0.925 and ROC-AUC is 0.986 for the first row.
 
 This is a prototype. Known weaknesses:
 
-- **PIN protects little.** Its unsalted SHA-256 hash is in `chrome.storage.local`. A 4 to 6 digit PIN can be brute-forced quickly.
-- **Unlocked PIN is recoverable.** During a session the PIN is stored with XOR obfuscation, not encryption. Anyone who can read the browser profile can recover it and decrypt the vault.
-- **Some metadata is not encrypted.** Each entry keeps its favicon URL (which reveals the site), risk score and URL features in plain text. The event log also records site URLs.
+- **PIN protects little.** Its salted PBKDF2-SHA256 hash (100,000 iterations) is in `chrome.storage.local`. The lock after 5 wrong PINs works only in the popup. Anyone who copies the browser profile can still brute-force a 4 to 6 digit PIN.
+- **Unlocked PIN is in memory.** During a session the PIN is in `chrome.storage.session` without encryption. It is not written to disk, but anyone who can read the browser's memory can recover it and decrypt the vault.
+- **Some metadata is not encrypted.** Each entry keeps its favicon URL (which reveals the site), risk score and URL features in plain text. The event log keeps event types, times and risk scores, but no site names or URLs.
 - **The API has no authentication.** Keep it bound to `127.0.0.1`.
 - **Detection uses the URL only.** A "safe" result does not prove a site is safe.
 - **Broad browser access.** The extension runs on every `http` and `https` page.
